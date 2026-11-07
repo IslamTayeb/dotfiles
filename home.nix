@@ -100,6 +100,10 @@ in
     # Ghostty per-machine overrides (theme, font size), keyed by username.
     ".config/ghostty/host.ghostty".source = config.lib.file.mkOutOfStoreSymlink "${configDir}/configs/ghostty/hosts/${config.home.username}.ghostty";
 
+    # yabai + skhd (macOS window manager and hotkeys)
+    ".config/yabai/yabairc".source = config.lib.file.mkOutOfStoreSymlink "${configDir}/configs/yabai/yabairc";
+    ".config/skhd/skhdrc".source = config.lib.file.mkOutOfStoreSymlink "${configDir}/configs/skhd/skhdrc";
+
     # SketchyBar (macOS)
     ".config/sketchybar" = {
       source = config.lib.file.mkOutOfStoreSymlink "${configDir}/configs/sketchybar";

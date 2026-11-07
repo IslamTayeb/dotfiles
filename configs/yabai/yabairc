@@ -1,0 +1,95 @@
+# The scripting addition fails to load on yabai 7.1.25 / macOS 27 (no upstream
+# macOS 27 support yet). Keep it disabled so restarts stay quiet. Without it,
+# `yabai -m space --focus` is a silent no-op, so skhd leaves ctrl+N to macOS's
+# native "Switch to Desktop N" shortcut. Re-enable both once yabai supports 27.
+# yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
+# sudo yabai --load-sa
+
+yabai -m config window_shadow float
+
+yabai -m config window_opacity off
+yabai -m config active_window_opacity 1.0
+yabai -m config normal_window_opacity 1.0
+
+yabai -m config external_bar all:40:0
+
+# ===== Your existing configuration =====
+yabai -m config layout bsp
+yabai -m config window_placement second_child
+yabai -m config top_padding 10
+yabai -m config bottom_padding 10
+yabai -m config left_padding 10
+yabai -m config right_padding 10
+yabai -m config window_gap 10
+
+# center mouse on window with focus
+yabai -m config mouse_follows_focus on
+# set modifier + left-click drag to move window
+# mouse_action1 requires mouse_modifier to be set; disabled since no modifier is wanted
+# yabai -m config mouse_action1 move
+# set modifier + right-click drag to resize window
+yabai -m config mouse_action2 move
+# when window is dropped in center of another window, swap them (on edges it will split it)
+yabai -m config mouse_drop_action swap
+yabai -m rule --add app="^System Settings$" manage=off
+yabai -m rule --add app="^Calculator$" manage=off
+yabai -m rule --add app="^Finder$" manage=off
+yabai -m rule --add app="^FaceTime$" manage=off
+yabai -m rule --add app="^Screen Studio$" manage=off
+yabai -m rule --add app="^Raycast$" manage=off
+
+# Ghostty
+yabai -m signal --add app='^Ghostty$' event=window_created action='yabai -m space --layout bsp'
+yabai -m signal --add app='^Ghostty$' event=window_destroyed action='yabai -m space --layout bsp'
+
+# ===== Space setup =====
+# Create 9 spaces if they don't exist already
+for i in $(seq 1 8)
+do
+    space_count=$(yabai -m query --spaces | jq length)
+    if [ "$i" -gt "$space_count" ]; then
+        yabai -m space --create
+    fi
+done
+
+# ===== Application rules =====
+yabai -m rule --add app="^Helium$" space=1
+yabai -m rule --add app="^Helium-stable$" space=1
+yabai -m rule --add app="^Obsidian$" space=1
+yabai -m rule --add app="^Ghostty$" space=2
+yabai -m rule --add app="^Codex$" space=2
+yabai -m rule --add app="^Messages$" space=3
+yabai -m rule --add app="^Discord$" space=3
+yabai -m rule --add app="^Spotify$" space=4
+yabai -m rule --add app="^Calendar$" space=8
+yabai -m rule --add app="^Mail$" space=8
+yabai -m rule --add app="^Slack$" space=8
+yabai -m rule --add app="^Cisco Secure Client$" space=5
+yabai -m rule --add app="^Cisco Secure Client - AnyConnect VPN Service$" space=5
+
+# ===== Launch script =====
+# This function will launch an app and wait for its window to appear on the correct space
+launch_app() {
+    if ! pgrep -x "$1" > /dev/null; then
+        open -a "$1"
+        sleep 1.5
+    fi
+}
+
+sleep 3
+
+# Launch applications one at a time so yabai can assign each to its space
+launch_app "Helium-stable"
+launch_app "Obsidian"
+launch_app "Codex"
+launch_app "Ghostty"
+launch_app "Messages"
+launch_app "Spotify"
+launch_app "Mail"
+launch_app "Calendar"
+launch_app "Slack"
+launch_app "Discord"
+
+# Focus on space 1 where Helium is located
+sleep 1
+yabai -m space --focus 1
