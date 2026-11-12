@@ -9,3 +9,4 @@
 - Use the `migrate-project-to-resembool` skill for full project moves to resembool; `codex-environment-sync` is only for Codex config, skills, profiles, and app project metadata.
 - Keep Codex scalar settings before the first TOML table so they remain top-level values.
 - Keep Codex on the direct OpenAI provider by default. Do not install or configure local model-provider proxies without an explicit request.
+- Keep zsh startup free of per-shell subprocesses (~150 ms to a loaded shell on the MacBook). In `configs/shell/zshrc`, pyenv is set up statically (no `eval "$(pyenv init ...)"`, no `pyenv virtualenv-init`; run `pyenv rehash` after installs and `pyenv activate <name>` for virtualenvs) and mise is used through its shims (no `mise activate`). Do not re-add `eval "$(tool init)"` lines from installer instructions without timing them; probe machine-specific paths such as `/home/...` only behind an `$OSTYPE` guard.

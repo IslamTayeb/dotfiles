@@ -19,7 +19,6 @@ export ZSH_COMPDUMP="$HOME/.cache/.zcompdump-$ZSH_VERSION"
 
 # PLUGINS - Enable the ones you want
 plugins=(
-  git
   fzf
   zsh-autosuggestions  
   zsh-syntax-highlighting
@@ -99,17 +98,10 @@ if command -v zoxide >/dev/null 2>&1; then
   alias cd="z"
 fi
 
-# MISE - Direct activation (no lazy loading)
-if command -v mise >/dev/null 2>&1; then
-  eval "$(mise activate zsh)" 2>/dev/null
-fi
-
 # --- Conda (zsh) ---
-for _conda_root in \
-  "$HOME/miniconda3" \
-  "$HOME/anaconda3" \
-  "/opt/homebrew/Caskroom/miniconda/base" \
-  "/home/romeroroot/miniconda3"; do
+_conda_roots=("$HOME/miniconda3" "$HOME/anaconda3" "/opt/homebrew/Caskroom/miniconda/base")
+[[ "$OSTYPE" == linux* ]] && _conda_roots+=("/home/romeroroot/miniconda3")  # /home is a slow automount on macOS
+for _conda_root in "${_conda_roots[@]}"; do
   if [[ -x "$_conda_root/bin/conda" ]]; then
     path_prepend_if_dir "$_conda_root/bin"
     path_prepend_if_dir "$_conda_root/condabin"
@@ -128,7 +120,7 @@ for _conda_root in \
     break
   fi
 done
-unset _conda_root
+unset _conda_root _conda_roots
 
 # HISTORY CONFIGURATION
 HISTSIZE=10000
@@ -236,10 +228,18 @@ if [[ "${CODEX_REMOTE_AUTO_TMUX:-0}" == "1" && -o interactive && "$OSTYPE" == li
   unset _codex_tmux_command_shell _codex_tmux_cmdline _codex_tmux_original_term
 fi
 
-# Initialize pyenv
+# pyenv: static form of `pyenv init - --no-rehash zsh` (no subprocess per shell).
 if command -v pyenv >/dev/null 2>&1; then
-  eval "$(pyenv init --path)"
-  eval "$(pyenv init -)"
+  path=("${PYENV_ROOT:-$HOME/.pyenv}/shims" "${path[@]}")
+  export PYENV_SHELL=zsh
+  source "${HOMEBREW_PREFIX:-/opt/homebrew}/opt/pyenv/completions/pyenv.zsh" 2>/dev/null ||
+    source "${PYENV_ROOT:-$HOME/.pyenv}/completions/pyenv.zsh" 2>/dev/null
+  pyenv() {
+    case "$1" in
+      activate|deactivate|rehash|shell) eval "$(command pyenv "sh-$1" "${@:2}")" ;;
+      *) command pyenv "$@" ;;
+    esac
+  }
 fi
 
 alias ls='eza --icons --color=always --group-directories-first'
