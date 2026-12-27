@@ -57,7 +57,6 @@ yabai -m rule --add app="^Helium$" space=1
 yabai -m rule --add app="^Helium-stable$" space=1
 yabai -m rule --add app="^Obsidian$" space=1
 yabai -m rule --add app="^Ghostty$" space=2
-yabai -m rule --add app="^Codex$" space=2
 yabai -m rule --add app="^Messages$" space=3
 yabai -m rule --add app="^Discord$" space=3
 yabai -m rule --add app="^Spotify$" space=4
@@ -68,20 +67,36 @@ yabai -m rule --add app="^Cisco Secure Client$" space=5
 yabai -m rule --add app="^Cisco Secure Client - AnyConnect VPN Service$" space=5
 
 # ===== Launch script =====
-# This function will launch an app and wait for its window to appear on the correct space
+# yabai is the only thing that launches these apps at login (the macOS
+# "reopen windows" list is kept empty), so each one starts after yabai's rules
+# exist and gets the CPU to itself instead of all of them starting at once.
+#
+# launch_app <name for `open -a`> [app name as yabai reports it]
+# Skips apps that are already running (matched by bundle path, because process
+# names differ from app names: Helium-stable runs as "Helium", Ghostty as
+# "ghostty"). Otherwise launches in the background and waits until yabai sees
+# the app's window, up to 10 seconds, before moving on to the next one.
 launch_app() {
-    if ! pgrep -x "$1" > /dev/null; then
-        open -a "$1"
-        sleep 1.5
+    name="$1"
+    app="${2:-$1}"
+    if pgrep -f "/$name.app/Contents/MacOS/" > /dev/null; then
+        return
     fi
+    open -g -a "$name"
+    for _ in $(seq 1 20); do
+        if yabai -m query --windows | jq -e --arg a "$app" 'any(.[]; .app == $a)' > /dev/null 2>&1; then
+            break
+        fi
+        sleep 0.5
+    done
+    sleep 1
 }
 
 sleep 3
 
 # Launch applications one at a time so yabai can assign each to its space
-launch_app "Helium-stable"
+launch_app "Helium-stable" "Helium"
 launch_app "Obsidian"
-launch_app "Codex"
 launch_app "Ghostty"
 launch_app "Messages"
 launch_app "Spotify"
