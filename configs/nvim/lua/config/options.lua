@@ -13,6 +13,8 @@ vim.opt.linebreak = true -- Break lines at word boundaries
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
-vim.g.python3_host_prog = "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3"
+-- No plugin here needs the Python provider (that Python has no pynvim, so it errored).
+-- Python LSP is separate and unaffected.
+vim.g.loaded_python3_provider = 0
 
 vim.g.autoformat = true
