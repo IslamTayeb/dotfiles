@@ -1,6 +1,21 @@
 return {
-  -- Stock Kanagawa Dragon: same #181616 background as Ghostty's "Kanagawa Dragon" theme.
-  { "rebelot/kanagawa.nvim" },
+  {
+    "rebelot/kanagawa.nvim",
+    opts = {
+      -- Kanagawa Dragon with one flat background: Ghostty's #181616 for the
+      -- editor, gutter and floats, so no boxes show behind signs, tree lines or badges.
+      colors = {
+        theme = {
+          dragon = {
+            ui = {
+              bg_gutter = "none",
+              float = { bg = "#181616", bg_border = "#181616" },
+            },
+          },
+        },
+      },
+    },
+  },
 
   {
     "LazyVim/LazyVim",
