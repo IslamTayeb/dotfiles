@@ -18,6 +18,13 @@
       }
     }
   },
+  "mcp": {
+    "mirroir": {
+      "type": "local",
+      "command": ["npx", "-y", "mirroir-mcp"],
+      "enabled": true
+    }
+  },
   "formatter": {
     "prettier": {
       "command": ["npx", "prettier", "--write", "$FILE"],
